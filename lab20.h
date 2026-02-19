@@ -13,7 +13,8 @@ class Equipment{
 	int def;
 	public:
 		Equipment(int,int,int);
-		vector<int> getStat();			
+		vector<int> getStat();	
+		
 };
 
 class Unit{
@@ -54,6 +55,7 @@ Unit::Unit(string t,string n){
 	}
 	hp = hpmax;	
 	guard_on = false;
+	dodge_on=false;
 	equipment = NULL;
 }
 
@@ -74,6 +76,7 @@ void Unit::showStatus(){
 
 void Unit::newTurn(){
 	guard_on = false; 
+	dodge_on = false;
 }
 
 int Unit::beAttacked(int oppatk){
@@ -81,7 +84,16 @@ int Unit::beAttacked(int oppatk){
 	if(oppatk > def){
 		dmg = oppatk-def;	
 		if(guard_on) dmg = dmg/3;
-	}	
+	}
+	if(dodge_on){
+	    int chance=rand()%2;
+	    if(chance==0){
+	        dmg=0;
+	    }else{
+	        dmg*=2;
+	    }
+	}
+	    
 	hp -= dmg;
 	if(hp <= 0){hp = 0;}
 	
@@ -168,3 +180,47 @@ void playerLose(){
 	cout << "*******************************************************\n";
 };
 
+void Unit::dodge(){
+	dodge_on=true;
+}
+
+int Unit::ultimateAttack(Unit &opp){
+    return opp.beAttacked(2*atk);
+} 
+
+Equipment::Equipment(int h,int a,int d){
+    hpmax=h;
+    atk=a;
+    def=d;
+}
+
+vector<int> Equipment::getStat(){
+    vector<int> stat(3);
+    stat[0] = hpmax;
+    stat[1] = atk;
+    stat[2] = def;
+    return stat;
+}	
+
+void Unit::equip(Equipment *e){
+
+    vector<int> stat;
+
+    if(equipment != NULL){
+        stat = equipment->getStat();   
+        hpmax -= stat[0];
+        atk   -= stat[1];
+        def   -= stat[2];
+    }
+
+    
+    equipment = e;                  
+
+    stat = equipment->getStat();     
+    hpmax += stat[0];
+    atk   += stat[1];
+    def   += stat[2];
+
+    if(hp > hpmax)
+        hp = hpmax;
+}
